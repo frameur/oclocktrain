@@ -12,7 +12,9 @@ function Arrivals() {
   useEffect(() => {
     axios
       .get(
-        `https://api.sncf.com/v1/coverage/sncf/stop_areas/${codeStation}/arrivals`,
+        `https://api.sncf.com/v1/coverage/sncf/stop_areas/${encodeURIComponent(
+          codeStation
+        )}/arrivals`,
         {
           headers: {
             Authorization: `${import.meta.env.VITE_API_KEY}`,
@@ -21,7 +23,7 @@ function Arrivals() {
       )
       .then((response) => {
         const arrivals = response.data.arrivals.map((arrival) => ({
-          id: arrival.links[1].id,
+          id: arrival.links.find((l) => l.type === 'vehicle_journey')?.id,
           operator: '',
           transportationMode: arrival.display_informations.network,
           trainNumber: arrival.display_informations.headsign,
@@ -53,8 +55,8 @@ function Arrivals() {
     <div className="arrivals">
       {nextArrivals.map((arrival, index) => (
         <div
-          key={arrival.id}
           className={`arrival ${index % 2 ? '' : 'arrival--light'}`}
+          key={`${arrival.id}-${index}`}
         >
           <p className="arrival__operator">{arrival.operator}</p>
           <p className="arrival__train-type">{arrival.transportationMode}</p>

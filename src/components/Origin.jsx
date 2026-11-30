@@ -6,9 +6,12 @@ function Origin({ idArrival }) {
   const [stops, setStops] = useState([])
 
   useEffect(() => {
+    if (!idArrival) return
     axios
       .get(
-        `https://api.sncf.com/v1/coverage/sncf/vehicle_journeys/${idArrival}`,
+        `https://api.sncf.com/v1/coverage/sncf/vehicle_journeys/${encodeURIComponent(
+          idArrival
+        )}`,
         {
           headers: {
             Authorization: `${import.meta.env.VITE_API_KEY}`,
@@ -16,6 +19,7 @@ function Origin({ idArrival }) {
         }
       )
       .then((response) => {
+        console.log(response); // Log the full API response
         const stopsApi = response.data.vehicle_journeys[0].stop_times.map(
           (stop) => stop.stop_point.name
         )

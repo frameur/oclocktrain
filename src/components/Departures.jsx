@@ -13,7 +13,9 @@ console.log(nextDepartures);
   useEffect(() => {
     async function fetchData() {
       const response = await axios.get(
-        `https://api.sncf.com/v1/coverage/sncf/stop_areas/${codeStation}/departures`,
+        `https://api.sncf.com/v1/coverage/sncf/stop_areas/${encodeURIComponent(
+          codeStation
+        )}/departures`,
         {
           headers: {
             Authorization: `${import.meta.env.VITE_API_KEY}`,
@@ -22,7 +24,7 @@ console.log(nextDepartures);
       )
 
       const nextDeparturesAPI = response.data.departures.map((departure) => ({
-        id: departure.links[1].id,
+        id: departure.links.find((l) => l.type === 'vehicle_journey')?.id,
         operator: '',
         transportationMode: departure.display_informations.network,
         trainNumber: departure.display_informations.headsign,
@@ -57,7 +59,7 @@ console.log(nextDepartures);
     <div className="departures">
       {nextDepartures.map((departure, index) => (
         <div
-          key={departure.id}
+          key={`${departure.id}-${index}`}
           className={`departure ${index % 2 ? '' : 'departure--light'}`}
         >
           <p className="departure__operator">{departure.operator}</p>

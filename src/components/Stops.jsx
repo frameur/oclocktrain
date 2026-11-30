@@ -6,9 +6,12 @@ function Stops({ idDeparture }) {
   const [nextStops, setNextStops] = useState([])
 
   useEffect(() => {
+    if (!idDeparture) return
     axios
       .get(
-        `https://api.sncf.com/v1/coverage/sncf/vehicle_journeys/${idDeparture}`,
+        `https://api.sncf.com/v1/coverage/sncf/vehicle_journeys/${encodeURIComponent(
+          idDeparture
+        )}`,
         {
           headers: {
             Authorization: `${import.meta.env.VITE_API_KEY}`,
@@ -21,13 +24,16 @@ function Stops({ idDeparture }) {
         )
         setNextStops(stops)
       })
-  }, [idDeparture]) // Ajoutez idDeparture au tableau de dépendances
+      .catch((error) => {
+        console.error('Erreur lors de la récupération des données :', error)
+      })
+  }, [idDeparture])
 
   return (
     <div className="departure__stops">
       <ul className="stops">
         {nextStops.map((stop, index) => (
-          <li className="stops__station" key={stop}>
+          <li className="stops__station" key={`${stop}-${index}`}>
             {stop}
             <img
               src="/images/yellow.jpg"
